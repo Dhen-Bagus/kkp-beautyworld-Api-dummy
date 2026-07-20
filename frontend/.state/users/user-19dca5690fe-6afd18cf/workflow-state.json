@@ -1,0 +1,22 @@
+{
+  "currentPhase": "idle",
+  "taskDescription": "",
+  "bugFixed": false,
+  "testsCreated": false,
+  "testsPassed": false,
+  "testsSkipped": false,
+  "testsSkippedReason": "",
+  "documentationCreated": false,
+  "readyToCommit": false,
+  "readyCheckCompleted": false,
+  "released": false,
+  "releaseSkipped": false,
+  "releaseSkippedReason": "",
+  "releaseCommand": "",
+  "releaseNotes": "",
+  "commitAndPushCompleted": false,
+  "lastCommitMessage": "",
+  "lastPushBranch": "",
+  "history": [],
+  "taskType": ""
+}

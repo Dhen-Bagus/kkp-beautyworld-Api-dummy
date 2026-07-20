@@ -1,0 +1,468 @@
+{
+  "info": {
+    "name": "API Aplikasi Magang - Dummy Lokal (sinkron pak Tom)",
+    "description": "Struktur, nama request, dan urutan koleksi ini DISAMAIN PERSIS sama koleksi asli 'API Aplikasi Magang' dari pak Tom, tapi mengarah ke backend Laravel dummy lokal (bukan server pak Tom). Kredensial di sini SEMUA DUMMY, formatnya doang yang disamain (admin@test.com / teknisi@test.com / trainer@test.com / driver@test.com, password 'beautyworld'). Jalankan 'Login' dulu, token otomatis kesimpen ke variable {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "url", "value": "http://127.0.0.1:8000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "console.log(jsonData);",
+              "pm.test(\"Successful POST request\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200,201,202]);",
+              "});",
+              "var responseData = jsonData.data;",
+              "pm.collectionVariables.set(\"token\", responseData.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"25110002\",\n    \"password\": \"beautyworld\",\n    \"token_name\": \"Frontend App\"\n}\n// Akun lain yang bisa dicoba (password sama semua: beautyworld):\n// admin@test.com / 25110001 -> Admin (roles: Team Leader)\n// trainer@test.com / 25110002 -> Trainer (roles: Team Leader)\n// teknisi1@test.com / 25110003 -> Teknisi\n// teknisi2@test.com / 25110004 -> Teknisi\n// teknisi3@test.com / 25110005 -> Teknisi\n// driver@test.com / 25110006 -> Driver",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{url}}/api/login",
+          "host": ["{{url}}"],
+          "path": ["api", "login"]
+        }
+      },
+      "response": [
+        {
+          "name": "Login Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"25110002\",\n    \"password\": \"beautyworld\",\n    \"token_name\": \"Frontend App\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{url}}/api/login", "host": ["{{url}}"], "path": ["api", "login"] }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n    \"status\": \"success\",\n    \"status_code\": 200,\n    \"message\": \"Login successful\",\n    \"data\": {\n        \"token\": \"2|abcdEFGH1234567890randomtoken\",\n        \"token_type\": \"Bearer\",\n        \"user\": {\n            \"id\": 2,\n            \"name\": \"Budi Santoso\",\n            \"full_name\": \"Budi Santoso\",\n            \"email\": \"trainer@test.com\",\n            \"nik\": \"25110002\",\n            \"position_name\": \"Trainer\",\n            \"department_name\": \"Operasional\",\n            \"default_company_id\": 1,\n            \"default_branch_id\": 1\n        },\n        \"navigation\": [],\n        \"companies\": [\n            { \"id\": 1, \"name\": \"PT DKI\", \"code\": \"DKI\" }\n        ],\n        \"branches\": [\n            { \"id\": 1, \"company_id\": 1, \"company_code\": \"DKI\", \"name\": \"Head Office\", \"code\": \"HO-01\" }\n        ],\n        \"roles\": [\"Team Leader\"]\n    }\n}"
+        },
+        {
+          "name": "Login Failed",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"25110002\",\n    \"password\": \"salahpassword\",\n    \"token_name\": \"Frontend App\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{url}}/api/login", "host": ["{{url}}"], "path": ["api", "login"] }
+          },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n    \"status\": \"error\",\n    \"status_code\": 422,\n    \"message\": \"The provided credentials are incorrect.\",\n    \"errors\": {\n        \"username\": [\n            \"The provided credentials are incorrect.\"\n        ]\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Data List visit",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{url}}/api/visit?status=completed&page=1&limit=10",
+          "host": ["{{url}}"],
+          "path": ["api", "visit"],
+          "query": [
+            { "key": "status", "value": "completed" },
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get Visit Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/visit?date=2026-07-20&page=1&limit=10",
+              "host": ["{{url}}"],
+              "path": ["api", "visit"],
+              "query": [
+                { "key": "date", "value": "2026-07-20" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          },
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "cookie": [],
+          "body": "{\n  \"status\": \"success\",\n  \"status_code\": 200,\n  \"message\": \"List visit berhasil diambil\",\n  \"data\": {\n    \"visits\": [\n      {\n        \"visit_id\": 3,\n        \"title\": \"Servis Rutin Bulanan\",\n        \"date\": \"2026-07-17\",\n        \"status\": \"completed\",\n        \"location\": {\n          \"name\": \"Radiance Aesthetic - Senopati\",\n          \"latitude\": -6.2297,\n          \"longitude\": 106.8058\n        },\n        \"checkin_at\": \"2026-07-17T13:25:00+07:00\",\n        \"checkout_at\": \"2026-07-17T15:10:00+07:00\"\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 10,\n      \"total\": 4,\n      \"last_page\": 1\n    },\n    \"total\": 4,\n    \"page\": 1\n  }\n}"
+        },
+        {
+          "name": "Get Visit Failed",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/api/visit", "host": ["{{url}}"], "path": ["api", "visit"] }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "cookie": [],
+          "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Data List visit subordinate",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{url}}/api/visit/subordinates?status=completed&page=1&limit=10",
+          "host": ["{{url}}"],
+          "path": ["api", "visit", "subordinates"],
+          "query": [
+            { "key": "status", "value": "completed" },
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get Visit Subordinate Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/api/visit/subordinates?page=1&limit=10", "host": ["{{url}}"], "path": ["api", "visit", "subordinates"] }
+          },
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "cookie": [],
+          "body": "{\n  \"status\": \"success\",\n  \"status_code\": 200,\n  \"message\": \"List visit berhasil diambil\",\n  \"data\": {\n    \"visits\": [ ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 10,\n      \"total\": 5,\n      \"last_page\": 1\n    },\n    \"total\": 5\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Detail Visit",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{url}}/api/visit/{{id}}",
+          "host": ["{{url}}"],
+          "path": ["api", "visit", "{{id}}"]
+        }
+      },
+      "response": [
+        {
+          "name": "Get Detail Visit Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/api/visit/3", "host": ["{{url}}"], "path": ["api", "visit", "3"] }
+          },
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "cookie": [],
+          "body": "{\n  \"status\": \"success\",\n  \"status_code\": 200,\n  \"message\": \"Detail visit berhasil diambil\",\n  \"data\": {\n    \"visit_id\": 3,\n    \"title\": \"Servis Rutin Bulanan\",\n    \"description\": \"Servis rutin bulanan & kalibrasi alat.\",\n    \"status\": \"completed\",\n    \"date\": \"2026-07-17\",\n\n    \"location\": {\n      \"name\": \"Radiance Aesthetic - Senopati\",\n      \"latitude\": -6.2297,\n      \"longitude\": 106.8058\n    },\n\n    \"checkin\": {\n      \"checkin_at\": \"2026-07-17T13:25:00+07:00\",\n      \"location\": { \"latitude\": -6.2297, \"longitude\": 106.8058 },\n      \"distance_from_target\": 12.1,\n      \"photo_url\": null\n    },\n\n    \"report\": {\n      \"report_at\": \"2026-07-17T15:15:00+07:00\",\n      \"meeting_with\": { \"name\": \"Bu Winda\", \"position\": \"Manager Klinik\" },\n      \"notes\": \"Servis rutin selesai, semua alat berfungsi normal. Sudah dilakukan pengecekan kalibrasi.\",\n      \"status\": \"selesai\",\n      \"follow_up_date\": null,\n      \"photos\": []\n    },\n\n    \"checkout\": {\n      \"checkout_at\": \"2026-07-17T15:10:00+07:00\",\n      \"location\": { \"latitude\": -6.2297, \"longitude\": 106.8058 },\n      \"duration_minutes\": 105,\n      \"photo_url\": null\n    }\n  }\n}"
+        },
+        {
+          "name": "Get Detail Visit Failed",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/api/visit/999", "host": ["{{url}}"], "path": ["api", "visit", "999"] }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "cookie": [],
+          "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Visit] 999\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Visit Start",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "checkin_at", "value": "2026-07-20T10:30:00+07:00", "type": "text" },
+            { "key": "location[latitude]", "value": "-6.2725", "type": "text" },
+            { "key": "location[longitude]", "value": "106.7183", "type": "text" },
+            { "key": "location[accuracy]", "value": "10", "type": "text" },
+            { "key": "notes", "value": "catatan optional", "type": "text" },
+            { "key": "photo", "type": "file", "src": [] }
+          ]
+        },
+        "url": {
+          "raw": "{{url}}/api/visit/{{id}}/start",
+          "host": ["{{url}}"],
+          "path": ["api", "visit", "{{id}}", "start"]
+        },
+        "description": "Klik field 'photo' > pilih file gambar dari komputer kamu sebelum kirim. visit_id yang dipakai harus status 'pending' (belum check-in)."
+      },
+      "response": [
+        {
+          "name": "Visit Start Success",
+          "originalRequest": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [] }, "url": { "raw": "{{url}}/api/visit/1/start", "host": ["{{url}}"], "path": ["api", "visit", "1", "start"] } },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n  \"status\": \"success\",\n  \"status_code\": 200,\n  \"message\": \"Check-in berhasil\",\n  \"data\": {\n    \"visit_id\": 1,\n    \"checkin_at\": \"2026-07-20T10:30:05+07:00\",\n    \"location\": { \"latitude\": -6.2725, \"longitude\": 106.7183 },\n    \"distance_from_target\": 3.2,\n    \"photo_url\": \"http://127.0.0.1:8000/storage/checkin-photos/abc123.jpg\"\n  }\n}"
+        },
+        {
+          "name": "Visit Start Failed",
+          "originalRequest": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [] }, "url": { "raw": "{{url}}/api/visit/1/start", "host": ["{{url}}"], "path": ["api", "visit", "1", "start"] } },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n  \"message\": \"The photo field is required. (and 1 more error)\",\n  \"errors\": {\n    \"photo\": [\"The photo field is required.\"],\n    \"location.latitude\": [\"The location.latitude field is required.\"]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Visit Finish",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "checkout_at", "value": "2026-07-20T12:00:00+07:00", "type": "text" },
+            { "key": "location[latitude]", "value": "-6.2725", "type": "text" },
+            { "key": "location[longitude]", "value": "106.7183", "type": "text" },
+            { "key": "location[accuracy]", "value": "10", "type": "text" },
+            { "key": "notes", "value": "catatan optional", "type": "text" },
+            { "key": "photo", "type": "file", "src": [] }
+          ]
+        },
+        "url": {
+          "raw": "{{url}}/api/visit/{{id}}/finish",
+          "host": ["{{url}}"],
+          "path": ["api", "visit", "{{id}}", "finish"]
+        },
+        "description": "⭐ Catatan: di koleksi asli pak Tom, request 'Visit Finish' yang tersimpan bodynya KOSONG (kemungkinan belum sempat dilengkapi), sedangkan contoh response-nya mengasumsikan body checkout_at/location/photo/notes kayak Visit Start. Di sini aku lengkapi body-nya konsisten dengan asumsi itu (dan itu jugalah yang benar-benar divalidasi backend dummy ini). visit_id yang dipakai harus status 'in_progress' (udah check-in, belum checkout)."
+      },
+      "response": [
+        {
+          "name": "Visit Finish Success",
+          "originalRequest": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [] }, "url": { "raw": "{{url}}/api/visit/2/finish", "host": ["{{url}}"], "path": ["api", "visit", "2", "finish"] } },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n  \"status\": \"success\",\n  \"status_code\": 200,\n  \"message\": \"Checkout berhasil\",\n  \"data\": {\n    \"visit_id\": 2,\n    \"checkout_at\": \"2026-07-20T12:00:05+07:00\",\n    \"location\": { \"latitude\": -6.2607, \"longitude\": 106.8133 },\n    \"distance_from_target\": 5.6,\n    \"photo_url\": \"http://127.0.0.1:8000/storage/checkout-photos/def456.jpg\"\n  }\n}"
+        },
+        {
+          "name": "Visit Finish Failed",
+          "originalRequest": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [] }, "url": { "raw": "{{url}}/api/visit/2/finish", "host": ["{{url}}"], "path": ["api", "visit", "2", "finish"] } },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n  \"message\": \"The photo field is required. (and 1 more error)\",\n  \"errors\": {\n    \"photo\": [\"The photo field is required.\"],\n    \"location.latitude\": [\"The location.latitude field is required.\"]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Visit Report",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "report_at", "value": "2026-07-20T15:20:00+07:00", "type": "text" },
+            { "key": "meeting_with", "value": "John Doe", "type": "text" },
+            { "key": "report_notes", "value": "testing report notes", "type": "text" },
+            { "key": "location[latitude]", "value": "-6.2725", "type": "text" },
+            { "key": "location[longitude]", "value": "106.7183", "type": "text" },
+            { "key": "photos[]", "type": "file", "src": [] }
+          ]
+        },
+        "url": {
+          "raw": "{{url}}/api/visit/{{id}}/report",
+          "host": ["{{url}}"],
+          "path": ["api", "visit", "{{id}}", "report"]
+        },
+        "description": "photos[] boleh diisi lebih dari 1 file (add row baru dengan key sama 'photos[]')."
+      },
+      "response": [
+        {
+          "name": "Visit Report Success",
+          "originalRequest": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [] }, "url": { "raw": "{{url}}/api/visit/2/report", "host": ["{{url}}"], "path": ["api", "visit", "2", "report"] } },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n  \"status\": \"success\",\n  \"status_code\": 200,\n  \"message\": \"Laporan kunjungan berhasil dikirim\",\n  \"data\": {\n    \"visit_id\": 2,\n    \"status\": \"completed\",\n    \"photo_urls\": [\n      \"http://127.0.0.1:8000/storage/report-media/ghi789.jpg\"\n    ]\n  }\n}"
+        },
+        {
+          "name": "Visit Report Failed",
+          "originalRequest": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [] }, "url": { "raw": "{{url}}/api/visit/2/report", "host": ["{{url}}"], "path": ["api", "visit", "2", "report"] } },
+          "status": "Unprocessable Content",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n  \"message\": \"The photos.0 field must be a file. (and 1 more error)\",\n  \"errors\": {\n    \"photos.0\": [\"The photos.0 field must be a file.\"]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create Visits",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Cek Alat Facial\",\n    \"description\": \"Maintenance alat kesehatan\",\n    \"visit_date\": \"2026-07-25\",\n    \"visit_time\": \"11:00\",\n    \"meeting_with\": \"Dr. Sinta\",\n    \"location\": {\n        \"name\": \"Klinik Contoh\",\n        \"address\": \"Jl. Contoh No. 1\",\n        \"latitude\": -6.2607,\n        \"longitude\": 106.8133\n    },\n    \"assigned_user_id\": 3\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{url}}/api/visit",
+          "host": ["{{url}}"],
+          "path": ["api", "visit"]
+        },
+        "description": "Login sebagai Trainer/Admin dulu (roles Team Leader) sebelum test ini. assigned_user_id lihat dari response 'Get Users' (3 = teknisi1@test.com di seeder default)."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Visit",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "PUT",
+        "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Cek Alat Facial (Update)\",\n    \"description\": \"Maintenance alat kesehatan edit\",\n    \"visit_date\": \"2026-07-26\",\n    \"visit_time\": \"12:00\",\n    \"location\": {\n        \"name\": \"Klinik Contoh Edit\",\n        \"address\": \"Jl. Contoh No. 1 edit\",\n        \"latitude\": -6.2607,\n        \"longitude\": 106.8133\n    },\n    \"assigned_user_id\": 3\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{url}}/api/visit/{{id}}",
+          "host": ["{{url}}"],
+          "path": ["api", "visit", "{{id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Visit",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "DELETE",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{url}}/api/visit/{{id}}",
+          "host": ["{{url}}"],
+          "path": ["api", "visit", "{{id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Users",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{url}}/api/users?role=Teknisi",
+          "host": ["{{url}}"],
+          "path": ["api", "users"],
+          "query": [{ "key": "role", "value": "Teknisi" }]
+        }
+      },
+      "response": [
+        {
+          "name": "Get Users Success",
+          "originalRequest": { "method": "GET", "header": [], "url": { "raw": "{{url}}/api/users", "host": ["{{url}}"], "path": ["api", "users"] } },
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n    \"status\": \"success\",\n    \"status_code\": 200,\n    \"data\": [\n        {\n            \"id\": 3,\n            \"name\": \"Ahmad Fadli\",\n            \"full_name\": \"Ahmad Fadli\",\n            \"email\": \"teknisi1@test.com\",\n            \"nik\": \"25110003\",\n            \"position_name\": \"Teknisi\",\n            \"department_name\": \"Operasional\",\n            \"default_company_id\": 1,\n            \"default_branch_id\": 1,\n            \"roles\": [\"Teknisi\"]\n        }\n    ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Data Summaries",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{url}}/api/visit-summaries?date_from=2026-07-01&date_to=2026-07-31",
+          "host": ["{{url}}"],
+          "path": ["api", "visit-summaries"],
+          "query": [
+            { "key": "date_from", "value": "2026-07-01" },
+            { "key": "date_to", "value": "2026-07-31" }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get Data Summaries Success",
+          "originalRequest": { "method": "GET", "header": [], "url": { "raw": "{{url}}/api/visit-summaries", "host": ["{{url}}"], "path": ["api", "visit-summaries"] } },
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "cookie": [],
+          "body": "{\n    \"status\": \"success\",\n    \"status_code\": 200,\n    \"data\": {\n        \"total_visits\": 6,\n        \"average_daily_visit\": 1.5,\n        \"average_visit_duration\": 98.3,\n        \"total_visit_hours\": 6.6\n    }\n}"
+        }
+      ]
+    }
+  ],
+  "event": [
+    { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [""] } },
+    { "listen": "test", "script": { "type": "text/javascript", "exec": [""] } }
+  ]
+}
