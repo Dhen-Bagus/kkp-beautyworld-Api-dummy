@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "API Aplikasi Magang - Dummy Lokal (sinkron pak Tom)",
-    "description": "Struktur, nama request, dan urutan koleksi ini DISAMAIN PERSIS sama koleksi asli 'API Aplikasi Magang' dari pak Tom, tapi mengarah ke backend Laravel dummy lokal (bukan server pak Tom). Kredensial di sini SEMUA DUMMY, formatnya doang yang disamain (admin@test.com / teknisi@test.com / trainer@test.com / driver@test.com, password 'beautyworld'). Jalankan 'Login' dulu, token otomatis kesimpen ke variable {{token}}.",
+    "description": "Struktur, nama request, dan urutan koleksi ini DISAMAIN PERSIS sama koleksi asli 'API Aplikasi Magang' dari pak Tom, tapi mengarah ke backend Laravel dummy lokal (bukan server pak Tom). Kredensial di sini SEMUA DUMMY, formatnya doang yang disamain (admin@test.com / teknisi@test.com / mahardika@test.com / driver@test.com, password 'beautyworld'). Jalankan 'Login' dulu, token otomatis kesimpen ke variable {{token}}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -37,7 +37,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n    \"username\": \"25110002\",\n    \"password\": \"beautyworld\",\n    \"token_name\": \"Frontend App\"\n}\n// Akun lain yang bisa dicoba (password sama semua: beautyworld):\n// admin@test.com / 25110001 -> Admin (roles: Team Leader)\n// trainer@test.com / 25110002 -> Trainer (roles: Team Leader)\n// teknisi1@test.com / 25110003 -> Teknisi\n// teknisi2@test.com / 25110004 -> Teknisi\n// teknisi3@test.com / 25110005 -> Teknisi\n// driver@test.com / 25110006 -> Driver",
+          "raw": "{\n    \"username\": \"25110002\",\n    \"password\": \"beautyworld\",\n    \"token_name\": \"Frontend App\"\n}\n// Akun lain yang bisa dicoba (password sama semua: beautyworld):\n// admin@test.com / 25110001 -> Admin (roles: Team Leader)\n// mahardika@test.com / 25110002 -> Trainer (roles: Team Leader)\n// bagus@test.com / 25110003 -> Teknisi\n// pikri@test.com / 25110004 -> Teknisi\n// rafael@test.com / 25110005 -> Teknisi\n// driver@test.com / 25110006 -> Driver",
           "options": { "raw": { "language": "json" } }
         },
         "url": {
@@ -64,7 +64,7 @@
           "_postman_previewlanguage": "json",
           "header": [{ "key": "Content-Type", "value": "application/json" }],
           "cookie": [],
-          "body": "{\n    \"status\": \"success\",\n    \"status_code\": 200,\n    \"message\": \"Login successful\",\n    \"data\": {\n        \"token\": \"2|abcdEFGH1234567890randomtoken\",\n        \"token_type\": \"Bearer\",\n        \"user\": {\n            \"id\": 2,\n            \"name\": \"Budi Santoso\",\n            \"full_name\": \"Budi Santoso\",\n            \"email\": \"trainer@test.com\",\n            \"nik\": \"25110002\",\n            \"position_name\": \"Trainer\",\n            \"department_name\": \"Operasional\",\n            \"default_company_id\": 1,\n            \"default_branch_id\": 1\n        },\n        \"navigation\": [],\n        \"companies\": [\n            { \"id\": 1, \"name\": \"PT DKI\", \"code\": \"DKI\" }\n        ],\n        \"branches\": [\n            { \"id\": 1, \"company_id\": 1, \"company_code\": \"DKI\", \"name\": \"Head Office\", \"code\": \"HO-01\" }\n        ],\n        \"roles\": [\"Team Leader\"]\n    }\n}"
+          "body": "{\n    \"status\": \"success\",\n    \"status_code\": 200,\n    \"message\": \"Login successful\",\n    \"data\": {\n        \"token\": \"2|abcdEFGH1234567890randomtoken\",\n        \"token_type\": \"Bearer\",\n        \"user\": {\n            \"id\": 2,\n            \"name\": \"Mahardika\",\n            \"full_name\": \"Mahardika\",\n            \"email\": \"mahardika@test.com\",\n            \"nik\": \"25110002\",\n            \"position_name\": \"Trainer\",\n            \"department_name\": \"Operasional\",\n            \"default_company_id\": 1,\n            \"default_branch_id\": 1\n        },\n        \"navigation\": [],\n        \"companies\": [\n            { \"id\": 1, \"name\": \"PT DKI\", \"code\": \"DKI\" }\n        ],\n        \"branches\": [\n            { \"id\": 1, \"company_id\": 1, \"company_code\": \"DKI\", \"name\": \"Head Office\", \"code\": \"HO-01\" }\n        ],\n        \"roles\": [\"Team Leader\"]\n    }\n}"
         },
         {
           "name": "Login Failed",
@@ -372,7 +372,7 @@
           "host": ["{{url}}"],
           "path": ["api", "visit"]
         },
-        "description": "Login sebagai Trainer/Admin dulu (roles Team Leader) sebelum test ini. assigned_user_id lihat dari response 'Get Users' (3 = teknisi1@test.com di seeder default)."
+        "description": "Login sebagai Trainer/Admin dulu (roles Team Leader) sebelum test ini. assigned_user_id lihat dari response 'Get Users' (3 = bagus@test.com di seeder default)."
       },
       "response": []
     },
@@ -429,7 +429,7 @@
           "_postman_previewlanguage": "json",
           "header": [{ "key": "Content-Type", "value": "application/json" }],
           "cookie": [],
-          "body": "{\n    \"status\": \"success\",\n    \"status_code\": 200,\n    \"data\": [\n        {\n            \"id\": 3,\n            \"name\": \"Ahmad Fadli\",\n            \"full_name\": \"Ahmad Fadli\",\n            \"email\": \"teknisi1@test.com\",\n            \"nik\": \"25110003\",\n            \"position_name\": \"Teknisi\",\n            \"department_name\": \"Operasional\",\n            \"default_company_id\": 1,\n            \"default_branch_id\": 1,\n            \"roles\": [\"Teknisi\"]\n        }\n    ]\n}"
+          "body": "{\n    \"status\": \"success\",\n    \"status_code\": 200,\n    \"data\": [\n        {\n            \"id\": 3,\n            \"name\": \"Bagus\",\n            \"full_name\": \"Bagus\",\n            \"email\": \"bagus@test.com\",\n            \"nik\": \"25110003\",\n            \"position_name\": \"Teknisi\",\n            \"department_name\": \"Operasional\",\n            \"default_company_id\": 1,\n            \"default_branch_id\": 1,\n            \"roles\": [\"Teknisi\"]\n        }\n    ]\n}"
         }
       ]
     },

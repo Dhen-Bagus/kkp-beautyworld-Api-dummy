@@ -12,10 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         // ================= COMPANIES & BRANCHES =================
-        // Dua tabel ini DIBIKIN BARU biar response login/data user sama
-        // persis strukturnya kayak API asli pak Tom (ada "companies" &
-        // "branches" di response login, "default_company_id" &
-        // "default_branch_id" di data user).
         Schema::create('companies', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -34,21 +30,14 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            // NIK dipakai sebagai username login (sama kayak API asli kantor,
-            // frontend kirim field "username" yang isinya NIK).
+            // NIK dipakai sebagai username login.
             $table->string('nik')->unique();
             $table->string('username')->unique();
             $table->string('position_name')->nullable();
-            // ⭐ Field di bawah ini (department_name, default_company_id,
-            // default_branch_id) ada di response API asli pak Tom, jadi
-            // ditambahin biar strukturnya sama persis.
             $table->string('department_name')->nullable();
             $table->foreignId('default_company_id')->nullable()->constrained('companies')->nullOnDelete();
             $table->foreignId('default_branch_id')->nullable()->constrained('branches')->nullOnDelete();
-            // ⭐ Roles: TIDAK ADA di API asli pak Tom, ini tambahan KITA
-            // doang, dipertahankan supaya fitur role-based (Header, filter
-            // riwayat kunjungan, dsb) yang udah jalan gak rusak.
-            // Array of string, contoh ["Team Leader"], ["Teknisi"], ["Driver"]
+            // Role user untuk otorisasi di frontend, contoh: ["Team Leader"], ["Teknisi"], ["Driver"]
             $table->json('roles')->nullable();
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();

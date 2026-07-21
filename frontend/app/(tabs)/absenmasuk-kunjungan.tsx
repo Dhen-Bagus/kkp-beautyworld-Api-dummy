@@ -517,8 +517,10 @@ export default function AbsenMasukKunjungan() {
           console.log("✅ NEW ACTIVE VISIT CREATED:", newVisit);
         }
 
-        // ⭐ SIMPAN CHECKIN TIMESTAMP TERPISAH
-        const timestamp = new Date().getTime();
+        // Simpan checkin timestamp terpisah, diambil dari checkin_at asli
+        // (bukan waktu saat ini) supaya konsisten dengan yang tersimpan di
+        // activeVisit dan gak drift kalau ada delay.
+        const timestamp = new Date(result.data?.checkin_at || checkinAt).getTime();
         await AsyncStorage.setItem("checkinTimestamp", timestamp.toString());
         console.log("✅ CHECKIN TIMESTAMP SAVED:", timestamp);
 

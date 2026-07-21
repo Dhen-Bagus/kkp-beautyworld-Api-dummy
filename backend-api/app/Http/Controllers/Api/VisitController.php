@@ -12,15 +12,12 @@ use Illuminate\Support\Facades\Storage;
 class VisitController extends Controller
 {
     /**
-     * Radius maksimal (meter) buat validasi check-in/checkout, samain
-     * kayak MAX_CHECKIN_RADIUS_METERS di utils/geofence.ts frontend.
+     * Radius maksimal (meter) untuk validasi check-in/checkout.
      */
     private const MAX_RADIUS_METERS = 100;
 
     /**
-     * ================= HITUNG JARAK (HAVERSINE) =================
-     * Sama persis logic-nya kayak utils/geofence.ts di frontend, biar
-     * hasil hitungan jarak konsisten antara client & server.
+     * Hitung jarak antar koordinat menggunakan rumus Haversine.
      */
     private function distanceMeters(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
@@ -36,23 +33,14 @@ class VisitController extends Controller
     }
 
     /**
-     * ================= FORMAT 1 VISIT =================
-     * ⭐ Field-field di dalam sini adalah GABUNGAN (superset) dari struktur
-     * "List Visit" & "Detail Visit" di koleksi Postman API asli pak Tom
-     * (visit_id, title, date, status, location{name,latitude,longitude},
-     * checkin_at, checkout_at, checkin{...}, checkout{...},
-     * report{report_at, meeting_with{name,position}, notes, status,
-     * follow_up_date, photos}), DITAMBAH beberapa field lama kita
-     * (address, assigned_user, hasil_kunjungan, report_media, photo_url,
-     * distance_from_target di root) yang masih dipakai frontend supaya
-     * gak ada yang rusak. Field tambahan ini ditandain komentar "bonus".
+     * Format response detail 1 visit.
      */
     private function formatVisit(Visit $visit): array
     {
         $visit->loadMissing('assignedUser', 'creator');
 
-        $checkinPhotoUrl = $visit->checkin_photo_path ? Storage::url($visit->checkin_photo_path) : null;
-        $checkoutPhotoUrl = $visit->checkout_photo_path ? Storage::url($visit->checkout_photo_path) : null;
+        $checkinPhotoUrl = $visit->checkin_photo_path ? Storage::disk('public')->url($visit->checkin_photo_path) : null;
+        $checkoutPhotoUrl = $visit->checkout_photo_path ? Storage::disk('public')->url($visit->checkout_photo_path) : null;
 
         $reportMeetingWith = $visit->meeting_with
             ? [
@@ -62,13 +50,11 @@ class VisitController extends Controller
             : null;
 
         return [
-            // bonus: "id" alias dari visit_id, dipakai di beberapa tempat frontend
             'id' => $visit->id,
             'visit_id' => $visit->id,
             'title' => $visit->title,
             'description' => $visit->description,
-            // bonus: meeting_with top-level (string) = PIC tugas kunjungan,
-            // beda konsep sama report.meeting_with (siapa yang ditemui pas laporan)
+            // PIC tugas kunjungan (beda dengan report.meeting_with di bawah).
             'meeting_with' => $visit->meeting_with,
             'customer' => $visit->customer,
             'address' => $visit->address,
@@ -77,12 +63,10 @@ class VisitController extends Controller
             'time' => $visit->time,
             'location' => [
                 'name' => $visit->customer,
-                // bonus: address gak ada di API asli pak Tom, tapi kepake di frontend
                 'address' => $visit->address,
                 'latitude' => $visit->latitude,
                 'longitude' => $visit->longitude,
             ],
-            // bonus: assigned_user gak ada di API asli pak Tom
             'assigned_user' => $visit->assignedUser ? [
                 'id' => $visit->assignedUser->id,
                 'name' => $visit->assignedUser->name,
@@ -105,10 +89,11 @@ class VisitController extends Controller
                     'latitude' => $visit->checkout_latitude,
                     'longitude' => $visit->checkout_longitude,
                 ],
+                // Dibulatkan ke bawah jadi bilangan bulat, Carbon::diffInMinutes()
+                // sekarang defaultnya balikin nilai desimal (contoh 1.083 menit).
                 'duration_minutes' => $visit->checkin_at && $visit->checkout_at
-                    ? $visit->checkin_at->diffInMinutes($visit->checkout_at)
+                    ? (int) floor($visit->checkin_at->diffInMinutes($visit->checkout_at))
                     : null,
-                // bonus: distance_from_target di checkout gak ada di API asli pak Tom
                 'distance_from_target' => $visit->checkout_distance_meters,
                 'photo_url' => $checkoutPhotoUrl,
             ],
@@ -119,15 +104,13 @@ class VisitController extends Controller
                 'status' => $visit->report_status,
                 'follow_up_date' => optional($visit->report_follow_up_date)?->format('Y-m-d'),
                 'photos' => collect($visit->report_media ?? [])
-                    ->map(fn ($path) => Storage::url($path))
+                    ->map(fn ($path) => Storage::disk('public')->url($path))
                     ->values(),
             ],
-            // bonus: field-field flat di bawah ini duplikat dari isi checkin/report,
-            // dipertahankan karena masih dibaca di beberapa halaman frontend lama
             'distance_from_target' => $visit->checkin_distance_meters,
             'hasil_kunjungan' => $visit->hasil_kunjungan,
             'report_media' => collect($visit->report_media ?? [])
-                ->map(fn ($path) => Storage::url($path))
+                ->map(fn ($path) => Storage::disk('public')->url($path))
                 ->values(),
             'photo_url' => $checkinPhotoUrl,
             'created_at' => $visit->created_at?->toIso8601String(),
@@ -135,13 +118,7 @@ class VisitController extends Controller
     }
 
     /**
-     * ================= GET /api/visit =================
-     * List kunjungan milik user yang login. Leader bisa filter pakai
-     * assigned_user_id buat liat punya bawahan tertentu.
-     * ⭐ Query param & bentuk "pagination" disamain sama API asli pak Tom
-     * (page, limit, date, status -> pagination{current_page,per_page,
-     * total,last_page}). Tetap dukung "per_page" & key "total"/"page" di
-     * root sebagai bonus kompatibilitas ke belakang.
+     * List kunjungan milik user yang login. Leader bisa filter pakai assigned_user_id.
      */
     public function index(Request $request): JsonResponse
     {
@@ -152,7 +129,7 @@ class VisitController extends Controller
         if ($user->isTeamLeader() && $request->filled('assigned_user_id')) {
             $query->where('assigned_user_id', $request->input('assigned_user_id'));
         } elseif (! $user->isTeamLeader()) {
-            // Teknisi/driver biasa cuma boleh liat kunjungan dia sendiri.
+            // Teknisi/driver hanya boleh melihat kunjungan miliknya sendiri.
             $query->where('assigned_user_id', $user->id);
         }
 
@@ -179,7 +156,6 @@ class VisitController extends Controller
                     'total' => $visits->total(),
                     'last_page' => $visits->lastPage(),
                 ],
-                // bonus: dipertahankan buat kompatibilitas kode lama
                 'total' => $visits->total(),
                 'page' => $visits->currentPage(),
             ],
@@ -187,8 +163,7 @@ class VisitController extends Controller
     }
 
     /**
-     * ================= GET /api/visit/subordinates =================
-     * Khusus leader: list kunjungan semua bawahannya.
+     * Khusus leader: list kunjungan seluruh bawahannya.
      */
     public function subordinates(Request $request): JsonResponse
     {
@@ -225,7 +200,7 @@ class VisitController extends Controller
     }
 
     /**
-     * ================= GET /api/visit/{id} =================
+     * Detail 1 kunjungan.
      */
     public function show(Request $request, Visit $visit): JsonResponse
     {
@@ -238,10 +213,7 @@ class VisitController extends Controller
     }
 
     /**
-     * ================= POST /api/visit =================
-     * Bikin tugas kunjungan baru (cuma Team Leader).
-     * ⭐ Field "description" ditambahin biar samain body Create Visits API
-     * asli pak Tom.
+     * Buat tugas kunjungan baru (khusus Team Leader).
      */
     public function store(Request $request): JsonResponse
     {
@@ -282,7 +254,7 @@ class VisitController extends Controller
     }
 
     /**
-     * ================= PUT /api/visit/{id} =================
+     * Update tugas kunjungan.
      */
     public function update(Request $request, Visit $visit): JsonResponse
     {
@@ -321,7 +293,7 @@ class VisitController extends Controller
     }
 
     /**
-     * ================= DELETE /api/visit/{id} =================
+     * Hapus tugas kunjungan.
      */
     public function destroy(Visit $visit): JsonResponse
     {
@@ -336,13 +308,7 @@ class VisitController extends Controller
     }
 
     /**
-     * ================= POST /api/visit/{id}/start =================
-     * Check-in / absen masuk.
-     * ⭐ API asli pak Tom kirim foto sebagai FILE UPLOAD (multipart,
-     * location[accuracy] ikut dikirim juga). Frontend HP kita yang lama
-     * kirim foto sebagai STRING BASE64 lewat JSON. Endpoint ini DIBIKIN
-     * DUKUNG DUA-DUANYA biar app HP tetap jalan & tetap bisa ditest persis
-     * kayak koleksi Postman pak Tom (kirim file beneran).
+     * Check-in / absen masuk. Mendukung foto sebagai file upload maupun base64.
      */
     public function start(Request $request, Visit $visit): JsonResponse
     {
@@ -364,16 +330,16 @@ class VisitController extends Controller
             : 0;
 
         if ($request->hasFile('photo')) {
-            // Kirim sebagai file upload beneran (multipart) -> sesuai API asli pak Tom.
             $photoPath = $request->file('photo')->store('checkin-photos', 'public');
         } else {
-            // Kirim sebagai string base64 (JSON) -> sesuai frontend HP kita saat ini.
             $photoPath = $this->storeBase64Photo((string) $request->input('photo'), 'checkin');
         }
 
         $visit->update([
             'status' => 'in_progress',
-            'checkin_at' => $validated['checkin_at'],
+            // Dikonversi ke UTC dulu, biar konsisten sama app.timezone
+            // (kalau tidak, jam yang tersimpan jadi salah 7 jam pas dibaca lagi).
+            'checkin_at' => \Carbon\Carbon::parse($validated['checkin_at'])->utc(),
             'checkin_latitude' => $lat,
             'checkin_longitude' => $lng,
             'checkin_accuracy' => $accuracy,
@@ -390,15 +356,13 @@ class VisitController extends Controller
                 'checkin_at' => $visit->checkin_at?->toIso8601String(),
                 'location' => ['latitude' => (float) $lat, 'longitude' => (float) $lng],
                 'distance_from_target' => round($distance, 2),
-                'photo_url' => $photoPath ? Storage::url($photoPath) : null,
+                'photo_url' => $photoPath ? Storage::disk('public')->url($photoPath) : null,
             ],
         ]);
     }
 
     /**
-     * ================= POST /api/visit/{id}/finish =================
-     * Checkout. ⭐ Sama kayak start(): dukung file upload (sesuai API asli
-     * pak Tom) MAUPUN base64 (sesuai frontend HP kita), plus location[accuracy].
+     * Checkout. Sama seperti start(): mendukung file upload maupun base64.
      */
     public function finish(Request $request, Visit $visit): JsonResponse
     {
@@ -427,12 +391,15 @@ class VisitController extends Controller
 
         $visit->update([
             'status' => 'completed',
-            'checkout_at' => $validated['checkout_at'],
+            'checkout_at' => \Carbon\Carbon::parse($validated['checkout_at'])->utc(),
             'checkout_latitude' => $lat,
             'checkout_longitude' => $lng,
             'checkout_accuracy' => $accuracy,
             'checkout_distance_meters' => round($distance, 2),
             'checkout_photo_path' => $photoPath,
+            // Checkout adalah langkah terakhir, jadi laporan (kalau ada) ikut
+            // ditandai selesai di sini.
+            'report_status' => $visit->hasil_kunjungan ? 'selesai' : $visit->report_status,
         ]);
 
         return response()->json([
@@ -444,15 +411,13 @@ class VisitController extends Controller
                 'checkout_at' => $visit->checkout_at?->toIso8601String(),
                 'location' => ['latitude' => (float) $lat, 'longitude' => (float) $lng],
                 'distance_from_target' => round($distance, 2),
-                'photo_url' => $photoPath ? Storage::url($photoPath) : null,
+                'photo_url' => $photoPath ? Storage::disk('public')->url($photoPath) : null,
             ],
         ]);
     }
 
     /**
-     * ================= POST /api/visit/{id}/report =================
-     * Laporan kerja (FormData: report_at, meeting_with, report_notes, photos[]).
-     * ⭐ Field "status" ditambahin di response, samain API asli pak Tom.
+     * Kirim laporan kerja kunjungan.
      */
     public function report(Request $request, Visit $visit): JsonResponse
     {
@@ -473,7 +438,7 @@ class VisitController extends Controller
         }
 
         $visit->update([
-            'report_at' => $validated['report_at'] ?? now(),
+            'report_at' => isset($validated['report_at']) ? \Carbon\Carbon::parse($validated['report_at'])->utc() : now(),
             'meeting_with' => $validated['meeting_with'] ?? $visit->meeting_with,
             'hasil_kunjungan' => $validated['report_notes'] ?? $visit->hasil_kunjungan,
             'report_status' => $visit->report_status ?? 'pending',
@@ -487,16 +452,13 @@ class VisitController extends Controller
             'data' => [
                 'visit_id' => $visit->id,
                 'status' => $visit->status,
-                'photo_urls' => collect($mediaPaths)->map(fn ($p) => Storage::url($p))->values(),
+                'photo_urls' => collect($mediaPaths)->map(fn ($p) => Storage::disk('public')->url($p))->values(),
             ],
         ]);
     }
 
     /**
-     * ================= GET /api/visit-summaries =================
-     * ⭐ Endpoint baru, gak ada sebelumnya di kita, ditambahin biar sama
-     * persis kayak "Get Data Summaries" di koleksi Postman pak Tom.
-     * Query: date_from, date_to (opsional).
+     * Ringkasan statistik kunjungan. Query opsional: date_from, date_to.
      */
     public function summaries(Request $request): JsonResponse
     {

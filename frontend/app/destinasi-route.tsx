@@ -60,8 +60,18 @@ export default function DestinasiRoute() {
         return;
       }
 
+      // Halaman ini khusus menampilkan tugas milik user yang login sendiri,
+      // jadi selalu filter by assigned_user_id (termasuk saat login sebagai
+      // Team Leader, yang tanpa filter ini akan melihat tugas semua orang).
+      const userData = await AsyncStorage.getItem("user");
+      const currentUserId = userData ? JSON.parse(userData)?.id : null;
+
+      const visitUrl = currentUserId
+        ? `${Env.API_BASE_URL}/api/visit?assigned_user_id=${currentUserId}`
+        : `${Env.API_BASE_URL}/api/visit`;
+
       // ================= FETCH API =================
-      const response = await fetch(`${Env.API_BASE_URL}/api/visit`, {
+      const response = await fetch(visitUrl, {
         method: "GET",
         headers: {
           Accept: "application/json",

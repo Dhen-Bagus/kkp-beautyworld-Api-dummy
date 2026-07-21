@@ -109,15 +109,21 @@ export default function Header() {
   };
 
   // ================= CHECK NEW TASK =================
-  // ⭐ Wajib pakai Env.API_BASE_URL (bukan `config.API_BASE_URL`), ini yang
-  // bikin titik merah notif tugas baru dulu sempet gak muncul kalo salah.
   const checkNewTask = async () => {
     try {
       const token = await AsyncStorage.getItem("token");
 
       if (!token) return;
 
-      const response = await fetch(`${Env.API_BASE_URL}/api/visit`, {
+      // Wajib filter assigned_user_id, kalau tidak Team Leader dapat
+      // visit milik semua user (bikin titik merah muncul terus).
+      const userJson = await AsyncStorage.getItem("user");
+      const currentUserId = userJson ? JSON.parse(userJson)?.id : null;
+      const visitUrl = currentUserId
+        ? `${Env.API_BASE_URL}/api/visit?assigned_user_id=${currentUserId}`
+        : `${Env.API_BASE_URL}/api/visit`;
+
+      const response = await fetch(visitUrl, {
         method: "GET",
 
         headers: {

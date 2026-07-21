@@ -61,8 +61,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Perusahaan default user ini (dipakai buat isi "companies" di response
-     * login, samain struktur API asli pak Tom).
+     * Perusahaan default user ini.
      */
     public function defaultCompany(): BelongsTo
     {
@@ -70,8 +69,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Cabang default user ini (dipakai buat isi "branches" di response
-     * login, samain struktur API asli pak Tom).
+     * Cabang default user ini.
      */
     public function defaultBranch(): BelongsTo
     {

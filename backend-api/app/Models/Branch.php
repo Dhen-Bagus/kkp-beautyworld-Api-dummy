@@ -8,8 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Cabang perusahaan (ada di response login & data user API asli pak Tom
- * sebagai "branches" / "default_branch_id").
+ * Cabang perusahaan.
  */
 #[Fillable(['company_id', 'name', 'code'])]
 class Branch extends Model

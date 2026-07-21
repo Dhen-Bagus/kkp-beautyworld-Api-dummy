@@ -20,13 +20,9 @@ return new class extends Migration
 
             // ================= INFO TUGAS KUNJUNGAN =================
             $table->string('title');
-            // ⭐ "description" ada di body Create/Update Visit API asli pak
-            // Tom, sebelumnya gak ada di kita.
             $table->text('description')->nullable();
             $table->string('meeting_with')->nullable();
-            // ⭐ Posisi/jabatan orang yang ditemui, dipakai buat bentuk
-            // object "meeting_with": {"name":..., "position":...} di detail
-            // visit (API asli pak Tom).
+            // Jabatan orang yang ditemui.
             $table->string('meeting_with_position')->nullable();
             $table->string('customer')->nullable();
             $table->text('address')->nullable();
@@ -60,11 +56,9 @@ return new class extends Migration
             // ================= LAPORAN KERJA =================
             $table->timestamp('report_at')->nullable();
             $table->text('hasil_kunjungan')->nullable();
-            // Status & tanggal follow-up laporan (ada di object "report" pas
-            // Detail Visit API asli pak Tom).
             $table->string('report_status')->nullable();
             $table->date('report_follow_up_date')->nullable();
-            // Path foto/video laporan disimpan sebagai JSON array of string.
+            // Path foto/video laporan, disimpan sebagai array JSON.
             $table->json('report_media')->nullable();
 
             $table->timestamps();

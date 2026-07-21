@@ -15,22 +15,12 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed database dengan akun & data kunjungan dummy, biar pas didemoin
-     * ke dospem/penguji kelihatan hidup (bukan database kosong).
-     *
-     * ⭐ Pola akun (email, nik, password) di bawah ini DISAMAIN sama akun
-     * testing yang dipakai di koleksi Postman API asli pak Tom
-     * (admin@test.com / teknisi@test.com / trainer@test.com /
-     * driver@test.com, password "beautyworld"), TAPI datanya tetap dummy
-     * (bukan akun karyawan asli).
-     *
-     * Semua akun pakai password yang sama: "beautyworld"
+     * Seed akun & data kunjungan dummy untuk keperluan demo.
+     * Semua akun menggunakan password: "beautyworld"
      */
     public function run(): void
     {
         // ================= COMPANY & BRANCH =================
-        // Nama/kode ini disamain persis sama contoh response login di
-        // koleksi Postman pak Tom ("PT DKI" / "DKI", "Head Office" / "HO-01").
         $company = Company::create([
             'name' => 'PT DKI',
             'code' => 'DKI',
@@ -58,10 +48,10 @@ class DatabaseSeeder extends Seeder
 
         // ================= TRAINER (setara Team Leader) =================
         $trainer = User::create([
-            'name' => 'Budi Santoso',
+            'name' => 'Mahardika',
             'nik' => '25110002',
             'username' => '25110002',
-            'email' => 'trainer@test.com',
+            'email' => 'mahardika@test.com',
             'position_name' => 'Trainer',
             'department_name' => 'Operasional',
             'default_company_id' => $company->id,
@@ -72,10 +62,10 @@ class DatabaseSeeder extends Seeder
 
         // ================= TEKNISI =================
         $teknisi1 = User::create([
-            'name' => 'Ahmad Fadli',
+            'name' => 'Bagus',
             'nik' => '25110003',
             'username' => '25110003',
-            'email' => 'teknisi1@test.com',
+            'email' => 'bagus@test.com',
             'position_name' => 'Teknisi',
             'department_name' => 'Operasional',
             'default_company_id' => $company->id,
@@ -85,10 +75,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $teknisi2 = User::create([
-            'name' => 'Siti Rahma',
+            'name' => 'Pikri',
             'nik' => '25110004',
             'username' => '25110004',
-            'email' => 'teknisi2@test.com',
+            'email' => 'pikri@test.com',
             'position_name' => 'Teknisi',
             'department_name' => 'Operasional',
             'default_company_id' => $company->id,
@@ -98,10 +88,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $teknisi3 = User::create([
-            'name' => 'Dedi Kurniawan',
+            'name' => 'Rafael',
             'nik' => '25110005',
             'username' => '25110005',
-            'email' => 'teknisi3@test.com',
+            'email' => 'rafael@test.com',
             'position_name' => 'Teknisi',
             'department_name' => 'Operasional',
             'default_company_id' => $company->id,
@@ -125,16 +115,14 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // ================= KUNJUNGAN DUMMY =================
-        // Titik lokasi contoh (area Jakarta Selatan), silakan sesuaikan
-        // sama titik yang deket lokasi kamu waktu demo biar validasi
-        // radius check-in gampang dites.
+        // Titik lokasi contoh, area Jakarta Selatan.
         $lokasi = [
             ['name' => 'Sozo Skin Clinic - Bintaro', 'address' => 'Jl. Bintaro Utama, Tangerang Selatan', 'lat' => -6.2725, 'lng' => 106.7183],
             ['name' => 'Beauty World Clinic - Kemang', 'address' => 'Jl. Kemang Raya, Jakarta Selatan', 'lat' => -6.2607, 'lng' => 106.8133],
             ['name' => 'Radiance Aesthetic - Senopati', 'address' => 'Jl. Senopati, Jakarta Selatan', 'lat' => -6.2297, 'lng' => 106.8058],
         ];
 
-        // 1) Kunjungan status pending (belum dikerjain)
+        // Kunjungan status pending.
         Visit::create([
             'assigned_user_id' => $teknisi1->id,
             'created_by' => $trainer->id,
@@ -150,7 +138,7 @@ class DatabaseSeeder extends Seeder
             'status' => 'pending',
         ]);
 
-        // 2) Kunjungan status in_progress (udah check-in, belum checkout)
+        // Kunjungan status in_progress.
         Visit::create([
             'assigned_user_id' => $teknisi2->id,
             'created_by' => $trainer->id,
@@ -170,7 +158,7 @@ class DatabaseSeeder extends Seeder
             'checkin_distance_meters' => 28.4,
         ]);
 
-        // 3) Kunjungan status completed (udah lengkap, ada laporan)
+        // Kunjungan status completed, sudah ada laporan.
         Visit::create([
             'assigned_user_id' => $teknisi3->id,
             'created_by' => $trainer->id,
@@ -198,8 +186,7 @@ class DatabaseSeeder extends Seeder
             'report_status' => 'selesai',
         ]);
 
-        // 4) Beberapa kunjungan completed tambahan buat teknisi1 (biar
-        // statistik & riwayat kelihatan lebih hidup pas demo)
+        // Beberapa kunjungan completed tambahan untuk teknisi1.
         for ($i = 1; $i <= 3; $i++) {
             $loc = $lokasi[$i % 3];
             Visit::create([
@@ -230,11 +217,11 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->command->info('Seeder selesai! Semua akun password: beautyworld');
-        $this->command->info('Admin       -> username/nik: 25110001, email: admin@test.com');
-        $this->command->info('Trainer     -> username/nik: 25110002, email: trainer@test.com (setara Team Leader)');
-        $this->command->info('Teknisi 1   -> username/nik: 25110003, email: teknisi1@test.com');
-        $this->command->info('Teknisi 2   -> username/nik: 25110004, email: teknisi2@test.com');
-        $this->command->info('Teknisi 3   -> username/nik: 25110005, email: teknisi3@test.com');
-        $this->command->info('Driver      -> username/nik: 25110006, email: driver@test.com');
+        $this->command->info('Admin      (admin@test.com)     -> username/nik: 25110001');
+        $this->command->info('Mahardika  (mahardika@test.com) -> username/nik: 25110002 (Team Leader)');
+        $this->command->info('Bagus      (bagus@test.com)     -> username/nik: 25110003 (Teknisi)');
+        $this->command->info('Pikri      (pikri@test.com)     -> username/nik: 25110004 (Teknisi)');
+        $this->command->info('Rafael     (rafael@test.com)    -> username/nik: 25110005 (Teknisi)');
+        $this->command->info('Driver     (driver@test.com)    -> username/nik: 25110006');
     }
 }

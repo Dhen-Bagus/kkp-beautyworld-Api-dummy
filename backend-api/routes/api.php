@@ -14,16 +14,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/users', [UserController::class, 'index']);
 
-    // ⭐ Urutan penting: "/visit/subordinates" harus didaftarin SEBELUM
-    // "/visit/{visit}", biar kata "subordinates" gak ke-anggep sebagai
-    // parameter {visit} (route matching Laravel itu top-down).
+    // Route statis harus didaftarkan sebelum route dengan parameter {visit}.
     Route::get('/visit/subordinates', [VisitController::class, 'subordinates']);
 
     Route::get('/visit', [VisitController::class, 'index']);
     Route::post('/visit', [VisitController::class, 'store']);
 
-    // ⭐ "/visit-summaries" juga harus didaftarin sebelum "/visit/{visit}"
-    // biar gak ke-anggep sebagai parameter {visit}.
     Route::get('/visit-summaries', [VisitController::class, 'summaries']);
 
     Route::get('/visit/{visit}', [VisitController::class, 'show']);

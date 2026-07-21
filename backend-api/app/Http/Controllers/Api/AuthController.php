@@ -12,15 +12,7 @@ use Illuminate\Support\Facades\Validator;
 class AuthController extends Controller
 {
     /**
-     * ================= LOGIN =================
-     * Login pakai NIK/username/email, balikin token Sanctum.
-     * ⭐ Struktur response ini DISAMAIN PERSIS sama koleksi Postman API asli
-     * pak Tom ("API Aplikasi Magang"), termasuk field token_type,
-     * full_name, department_name, default_company_id, default_branch_id,
-     * navigation, companies, branches.
-     * Satu-satunya tambahan KITA (bukan dari API asli) adalah field
-     * "roles" di dalam data.user, dipertahankan supaya fitur role-based
-     * yang udah jalan di frontend (Header, filter riwayat, dsb) gak rusak.
+     * Login menggunakan NIK, username, atau email. Mengembalikan token Sanctum.
      */
     public function login(Request $request): JsonResponse
     {
@@ -40,15 +32,12 @@ class AuthController extends Controller
             ], 422);
         }
 
-        // Login bisa pakai NIK, username, atau email, semua kita cek.
         $user = User::where('nik', $request->username)
             ->orWhere('username', $request->username)
             ->orWhere('email', $request->username)
             ->first();
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
-            // ⭐ Format error ini disamain PERSIS sama contoh "Login Failed"
-            // di koleksi Postman pak Tom: status_code 422, tanpa key "data".
             return response()->json([
                 'status' => 'error',
                 'status_code' => 422,
@@ -103,19 +92,13 @@ class AuthController extends Controller
                 'navigation' => [],
                 'companies' => $companies,
                 'branches' => $branches,
-                // ⭐ Bonus kita, TIDAK ADA di API asli pak Tom. Ditaruh di
-                // sini (sejajar sama "user", bukan di dalamnya) karena
-                // frontend (login.tsx) baca dari data.data.roles langsung.
                 'roles' => $user->roles ?? [],
             ],
         ]);
     }
 
     /**
-     * ================= LOGOUT =================
-     * Hapus token yang lagi dipakai (endpoint ini gak ada di koleksi
-     * Postman pak Tom, tapi tetep disiapin buat kelengkapan & keamanan -
-     * lihat diskusi soal token security sebelumnya).
+     * Hapus token yang sedang digunakan.
      */
     public function logout(Request $request): JsonResponse
     {

@@ -10,17 +10,7 @@ use Illuminate\Http\Request;
 class UserController extends Controller
 {
     /**
-     * ================= GET /api/users =================
-     * ⭐ Struktur response ini DISAMAIN PERSIS sama koleksi Postman pak
-     * Tom: TANPA key "message" (cuma status, status_code, data), dan
-     * "data" langsung array (bukan dibungkus lagi).
-     * Satu-satunya tambahan KITA adalah field "roles" di tiap user,
-     * dipertahankan biar filter Team Leader/Teknisi/Driver di frontend
-     * (riwayat-kunjungan, laporan-statistik, buat-tugas-kunjungan) tetep
-     * jalan, karena API asli gak punya field ini.
-     *
-     * Query pak Tom cuma contoh filter by "name", tapi kita tetep dukung
-     * ?role=Teknisi (dipakai luas di frontend kita buat dropdown teknisi).
+     * List user, dengan filter opsional by role atau nama.
      */
     public function index(Request $request): JsonResponse
     {
@@ -44,7 +34,6 @@ class UserController extends Controller
             'department_name' => $u->department_name,
             'default_company_id' => $u->default_company_id,
             'default_branch_id' => $u->default_branch_id,
-            // ⭐ Bonus kita, TIDAK ADA di API asli pak Tom.
             'roles' => $u->roles ?? [],
         ]);
 
