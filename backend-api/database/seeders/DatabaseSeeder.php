@@ -46,13 +46,13 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('beautyworld'),
         ]);
 
-        // ================= TRAINER (setara Team Leader) =================
+        // ================= LEADER =================
         $trainer = User::create([
             'name' => 'Mahardika',
             'nik' => '25110002',
             'username' => '25110002',
             'email' => 'mahardika@test.com',
-            'position_name' => 'Trainer',
+            'position_name' => 'Leader',
             'department_name' => 'Operasional',
             'default_company_id' => $company->id,
             'default_branch_id' => $branch->id,
@@ -74,29 +74,31 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('beautyworld'),
         ]);
 
+        // ================= TRAINER =================
         $teknisi2 = User::create([
             'name' => 'Pikri',
             'nik' => '25110004',
             'username' => '25110004',
             'email' => 'pikri@test.com',
-            'position_name' => 'Teknisi',
+            'position_name' => 'Trainer',
             'department_name' => 'Operasional',
             'default_company_id' => $company->id,
             'default_branch_id' => $branch->id,
-            'roles' => ['Teknisi'],
+            'roles' => ['Trainer'],
             'password' => Hash::make('beautyworld'),
         ]);
 
+        // ================= DRIVER =================
         $teknisi3 = User::create([
             'name' => 'Rafael',
             'nik' => '25110005',
             'username' => '25110005',
             'email' => 'rafael@test.com',
-            'position_name' => 'Teknisi',
+            'position_name' => 'Driver',
             'department_name' => 'Operasional',
             'default_company_id' => $company->id,
             'default_branch_id' => $branch->id,
-            'roles' => ['Teknisi'],
+            'roles' => ['Driver'],
             'password' => Hash::make('beautyworld'),
         ]);
 
@@ -217,11 +219,14 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->command->info('Seeder selesai! Semua akun password: beautyworld');
-        $this->command->info('Admin      (admin@test.com)     -> username/nik: 25110001');
-        $this->command->info('Mahardika  (mahardika@test.com) -> username/nik: 25110002 (Team Leader)');
+        $this->command->info('Admin      (admin@test.com)     -> username/nik: 25110001 (Team Leader)');
+        $this->command->info('Mahardika  (mahardika@test.com) -> username/nik: 25110002 (Leader)');
         $this->command->info('Bagus      (bagus@test.com)     -> username/nik: 25110003 (Teknisi)');
-        $this->command->info('Pikri      (pikri@test.com)     -> username/nik: 25110004 (Teknisi)');
-        $this->command->info('Rafael     (rafael@test.com)    -> username/nik: 25110005 (Teknisi)');
-        $this->command->info('Driver     (driver@test.com)    -> username/nik: 25110006');
+        $this->command->info('Pikri      (pikri@test.com)     -> username/nik: 25110004 (Trainer)');
+        $this->command->info('Rafael     (rafael@test.com)    -> username/nik: 25110005 (Driver)');
+        $this->command->info('Joko Susilo (driver@test.com)   -> username/nik: 25110006 (Driver)');
+
+        // ================= RIWAYAT KUNJUNGAN BULAN SEBELUMNYA =================
+        $this->call(VisitHistorySeeder::class);
     }
 }

@@ -196,11 +196,11 @@ export default function RiwayatKunjungan() {
       }
 
       // ================= BEDAKAN URL UNTUK LEADER DAN TEKNISI =================
-      let url = `${Env.API_BASE_URL}/api/visit?status=completed&page=1&per_page=100`;
+      let baseUrl = `${Env.API_BASE_URL}/api/visit?status=completed&per_page=100`;
 
       if (isLeader && selectedUser?.id) {
         // LEADER: pakai assigned_user_id untuk filter per teknisi
-        url += `&assigned_user_id=${selectedUser.id}`;
+        baseUrl += `&assigned_user_id=${selectedUser.id}`;
         console.log("📡 LEADER MODE - assigned_user_id:", selectedUser.id);
       }
       // ⭐ FIX: Teknisi biasa JANGAN kirim assigned_user_id sendiri.
@@ -208,23 +208,33 @@ export default function RiwayatKunjungan() {
       // kalau dipaksa kirim assigned_user_id malah bikin hasilnya kosong
       // (ini kesimpulan dari debugging sebelumnya, jangan diubah lagi).
 
-      console.log("📡 LOAD HISTORY URL:", url);
+      // ⭐ FIX: dulu cuma ambil page 1 (maks 100 data), jadi kalau riwayat
+      // kunjungan sudah lebih dari 100, bulan-bulan lama (mis. Januari)
+      // kepotong gak ke-load sama sekali karena data diurutkan terbaru
+      // dulu. Sekarang tarik semua halaman biar riwayat lengkap.
+      let page = 1;
+      let lastPage = 1;
+      const visits: any[] = [];
 
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      do {
+        const url = `${baseUrl}&page=${page}`;
+        console.log("📡 LOAD HISTORY URL:", url);
 
-      const result = await response.json();
-      console.log("📦 API RESPONSE:", result);
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-      let visits: any[] = [];
-      if (result?.data?.visits) {
-        visits = result.data.visits;
-      }
+        const result = await response.json();
+        console.log("📦 API RESPONSE PAGE", page, result?.data?.pagination);
+
+        visits.push(...(result?.data?.visits || []));
+        lastPage = result?.data?.pagination?.last_page || 1;
+        page += 1;
+      } while (page <= lastPage);
 
       console.log("📦 TOTAL VISITS:", visits.length);
       setHistoryData(visits);

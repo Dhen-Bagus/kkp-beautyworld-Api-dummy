@@ -504,29 +504,43 @@ export default function LaporanStatistikScreen() {
         return;
       }
 
-      let url = `${Env.API_BASE_URL}/api/visit?status=completed&page=1&limit=100`;
+      let baseUrl = `${Env.API_BASE_URL}/api/visit?status=completed&limit=100`;
 
       if (isLeader && selectedUser?.id) {
-        url += `&assigned_user_id=${selectedUser.id}`;
+        baseUrl += `&assigned_user_id=${selectedUser.id}`;
       }
       if (!isLeader && loginUser?.id) {
-        url += `&assigned_user_id=${loginUser.id}`;
+        baseUrl += `&assigned_user_id=${loginUser.id}`;
       }
 
-      console.log("📡 FETCH VISIT URL:", url);
+      // ⭐ FIX: dulu cuma ambil page 1 (maks 100 data), jadi kalau riwayat
+      // kunjungan sudah lebih dari 100 (mis. udah jalan berbulan-bulan),
+      // bulan-bulan lama (Januari dst) kepotong gak ke-load sama sekali
+      // karena data diurutkan terbaru dulu. Sekarang tarik semua halaman.
+      let page = 1;
+      let lastPage = 1;
+      const visits: any[] = [];
 
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      do {
+        const url = `${baseUrl}&page=${page}`;
+        console.log("📡 FETCH VISIT URL:", url);
 
-      const result = await response.json();
-      console.log("📦 VISIT RESPONSE:", result);
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-      const visits = result?.data?.visits || [];
+        const result = await response.json();
+        console.log("📦 VISIT RESPONSE PAGE", page, result?.data?.pagination);
+
+        visits.push(...(result?.data?.visits || []));
+        lastPage = result?.data?.pagination?.last_page || 1;
+        page += 1;
+      } while (page <= lastPage);
+
       setAllVisits(visits);
     } catch (error) {
       console.log("FETCH SUMMARY ERROR:", error);
